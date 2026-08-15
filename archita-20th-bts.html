@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1A1233">
+<title>Twenty, The Album — Archita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Quicksand:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+/* =========================================================================
+   1. TOKENS & RESET
+   ========================================================================= */
+:root{
+  --deep:      #170F30;
+  --mid:       #261A4E;
+  --card:      #2E2160;
+  --violet:    #8C6BFF;
+  --lilac:     #C9B6FF;
+  --pink:      #FF8FC4;
+  --gold:      #FFD873;
+  --ink:       #F3EEFF;
+  --ink-dim:   #C3B6EC;
+  --paper:     #FBF6FF;
+  --paper-ink: #2E2160;
+
+  --font-display:'Poppins', sans-serif;
+  --font-body:   'Quicksand', sans-serif;
+  --font-script: 'Caveat', cursive;
+}
+
+*, *::before, *::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:
+    radial-gradient(700px 420px at 15% -5%, #4B33A0 0%, transparent 60%),
+    radial-gradient(650px 500px at 90% 10%, #5C2E7A 0%, transparent 55%),
+    linear-gradient(180deg, var(--deep) 0%, var(--mid) 60%, #120B27 100%);
+  overflow-x:hidden;
+  position:relative;
+}
+body.locked{ overflow:hidden; height:100vh; }
+h1,h2,h3{ font-family:var(--font-display); margin:0; }
+p{ margin:0; }
+button{ font-family:inherit; }
+img{ max-width:100%; display:block; }
+
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+:focus-visible{ outline:2.5px dashed var(--gold); outline-offset:3px; }
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+}
+
+/* =========================================================================
+   2. AMBIENT LAYERS — the "purple ocean": drifting glow specks + hearts
+   ========================================================================= */
+#ocean{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.spark{
+  position:absolute;
+  border-radius:50%;
+  background:var(--lilac);
+  box-shadow:0 0 8px 2px rgba(201,182,255,.7);
+  animation:twinkle ease-in-out infinite, rise linear infinite;
+}
+@keyframes twinkle{ 0%,100%{ opacity:.15; } 50%{ opacity:.9; } }
+@keyframes rise{ 0%{ transform:translateY(0); } 100%{ transform:translateY(-110vh); } }
+
+/* =========================================================================
+   3. STRUCTURAL DEVICE — track divider, echoing an album tracklist
+   ========================================================================= */
+.track-rule{
+  display:flex; align-items:center; gap:14px;
+  max-width:840px; margin:0 auto; padding:0 22px;
+  opacity:.5;
+}
+.track-rule::before, .track-rule::after{
+  content:""; flex:1; height:1px;
+  background:linear-gradient(90deg, transparent, var(--lilac), transparent);
+}
+.track-rule svg{ width:14px; height:14px; flex-shrink:0; fill:var(--gold); }
+
+/* =========================================================================
+   4. LAYOUT SHELL
+   ========================================================================= */
+.container{ max-width:840px; margin:0 auto; padding:0 22px; position:relative; z-index:2; }
+section{ padding:70px 0 78px; }
+
+.track-label{
+  text-align:center; font-family:var(--font-display); font-weight:600;
+  font-size:.68rem; letter-spacing:.28em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:12px;
+}
+.section-title{
+  text-align:center; font-weight:700;
+  font-size:clamp(1.7rem, 4.6vw, 2.4rem);
+  background:linear-gradient(100deg, var(--lilac), var(--pink));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin-bottom:12px;
+}
+.section-sub{
+  text-align:center; max-width:440px; margin:0 auto;
+  font-size:.94rem; line-height:1.75; color:var(--ink-dim);
+}
+
+/* =========================================================================
+   5. ENTRY GATE — raise your lightstick
+   ========================================================================= */
+.gate{
+  position:fixed; inset:0; z-index:100;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:24px;
+  background:radial-gradient(circle at 50% 30%, #3B2A78 0%, var(--deep) 70%);
+  transition:opacity .7s ease, visibility .7s ease;
+}
+.gate.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+.gate__label{ font-size:.7rem; letter-spacing:.3em; text-transform:uppercase; color:var(--pink); margin-bottom:16px; }
+.gate__title{ font-weight:700; font-size:clamp(1.7rem, 6vw, 2.4rem); color:var(--ink); margin-bottom:4px; }
+.gate__name{ font-family:var(--font-script); font-weight:700; font-size:clamp(2.6rem, 9vw, 3.8rem); color:var(--pink); margin-bottom:30px; }
+
+.lightstick{
+  background:none; border:none; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  color:var(--ink);
+}
+.lightstick__bulb{
+  width:62px; height:62px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, #fff, var(--lilac) 45%, var(--violet) 85%);
+  box-shadow:0 0 30px 10px rgba(140,107,255,.55);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 22px 6px rgba(140,107,255,.4); } 50%{ box-shadow:0 0 38px 14px rgba(140,107,255,.7); } }
+.lightstick__label{
+  font-family:var(--font-display); font-weight:600; font-size:.8rem;
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.gate__hint{ margin-top:20px; font-size:.68rem; color:var(--ink-dim); letter-spacing:.06em; }
+
+/* =========================================================================
+   6. NOW PLAYING — floating widget with the real embedded track
+   ========================================================================= */
+.now-playing{
+  position:fixed; left:16px; bottom:16px; z-index:60;
+  display:flex; align-items:center; gap:10px;
+  background:rgba(46,33,96,.85);
+  border:1px solid rgba(201,182,255,.3);
+  backdrop-filter:blur(10px);
+  border-radius:14px; padding:8px;
+  opacity:0; transform:translateY(10px);
+  transition:opacity .5s ease, transform .5s ease;
+}
+.now-playing.show{ opacity:1; transform:translateY(0); }
+.now-playing__thumb{
+  width:34px; height:34px; border-radius:50%; flex-shrink:0;
+  background:radial-gradient(circle at 35% 30%, var(--lilac), var(--violet) 70%);
+  display:flex; align-items:center; justify-content:center;
+  animation:spin-disc 3.5s linear infinite;
+  animation-play-state:paused;
+}
+.now-playing__thumb::before{
+  content:""; width:10px; height:10px; border-radius:50%; background:var(--deep);
+}
+.now-playing.playing .now-playing__thumb{ animation-play-state:running; }
+@keyframes spin-disc{ to{ transform:rotate(360deg); } }
+.now-playing__text{ line-height:1.25; }
+.now-playing__eyebrow{ font-size:.55rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+.now-playing__title{ font-size:.72rem; font-weight:600; color:var(--ink); }
+.now-playing__btn{
+  width:30px; height:30px; border-radius:50%; border:none; cursor:pointer;
+  background:rgba(255,255,255,.08); color:var(--ink);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.now-playing__btn svg{ width:14px; height:14px; }
+
+/* =========================================================================
+   7. PROGRESS NAV
+   ========================================================================= */
+.progress-nav{
+  position:fixed; bottom:20px; right:16px; z-index:60;
+  display:flex; flex-direction:column; gap:8px;
+  opacity:0; transition:opacity .5s ease .2s;
+}
+.progress-nav.show{ opacity:1; }
+.progress-nav button{
+  width:8px; height:8px; border-radius:50%; border:none; cursor:pointer; padding:0;
+  background:rgba(201,182,255,.3);
+  transition:background .25s ease, transform .25s ease;
+}
+.progress-nav button.active{ background:var(--gold); transform:scale(1.5); }
+
+/* =========================================================================
+   8. HERO — TRACK 01
+   ========================================================================= */
+.hero{ min-height:92vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-top:20px; }
+.hero__20{
+  font-weight:800; font-size:clamp(6rem, 22vw, 10rem); line-height:.85;
+  background:linear-gradient(160deg, var(--lilac), var(--pink) 55%, var(--gold));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 40px rgba(140,107,255,.45));
+}
+.hero__headline{ font-weight:600; font-size:clamp(1.3rem, 3.6vw, 1.9rem); color:var(--ink); margin:6px 0 2px; }
+.hero__name{ font-family:var(--font-script); font-weight:700; font-size:clamp(2.6rem, 8vw, 4rem); color:var(--pink); margin-bottom:20px; }
+.hero p.sub{ max-width:440px; font-size:.98rem; line-height:1.85; color:var(--ink-dim); }
+.hero__army{
+  margin-top:30px; display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-display); font-weight:600; font-size:.68rem;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--gold);
+  border:1px solid rgba(255,216,115,.4); border-radius:999px; padding:8px 18px;
+}
+
+/* =========================================================================
+   9. INTERLUDE (letter) — TRACK 02
+   ========================================================================= */
+.pass-stage{ display:flex; justify-content:center; margin-top:36px; }
+.photocard-letter{
+  width:230px; border-radius:16px; cursor:pointer; border:none; padding:0;
+  background:linear-gradient(150deg, #3B2A78, #241950);
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+  position:relative; overflow:hidden;
+  transition:transform .25s ease;
+}
+.photocard-letter:hover{ transform:translateY(-5px) rotate(-1deg); }
+.photocard-letter::before{
+  content:""; position:absolute; inset:0;
+  background:conic-gradient(from 0deg, var(--pink), var(--gold), var(--lilac), var(--violet), var(--pink));
+  opacity:.18; mix-blend-mode:screen;
+  animation:spin 6s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.photocard-letter__inner{ position:relative; z-index:1; padding:26px 20px 22px; text-align:center; color:var(--ink); }
+.photocard-letter__eyebrow{ font-size:.6rem; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+.photocard-letter__title{ font-weight:700; font-size:1.2rem; margin-bottom:6px; }
+.photocard-letter__sub{ font-size:.7rem; color:var(--ink-dim); }
+
+.letter-overlay{
+  position:fixed; inset:0; z-index:80;
+  background:rgba(23,15,48,.72); backdrop-filter:blur(3px);
+  display:flex; align-items:center; justify-content:center; padding:22px;
+  opacity:0; pointer-events:none; transition:opacity .35s ease;
+}
+.letter-overlay.show{ opacity:1; pointer-events:all; }
+.letter-card{
+  max-width:520px; width:100%; max-height:82vh; overflow-y:auto;
+  background:var(--paper); color:var(--paper-ink);
+  border-radius:14px; padding:42px 36px 34px; position:relative;
+  box-shadow:0 30px 60px rgba(0,0,0,.4);
+  transform:translateY(14px) scale(.97); transition:transform .35s ease;
+}
+.letter-overlay.show .letter-card{ transform:translateY(0) scale(1); }
+.letter-card__close{ position:absolute; top:12px; right:14px; background:none; border:none; font-size:1.5rem; line-height:1; color:#7A6BA8; cursor:pointer; }
+.letter-card__title{ font-family:var(--font-script); font-weight:700; font-size:1.7rem; color:var(--violet); margin-bottom:16px; }
+.letter-card p{ font-size:.96rem; line-height:1.85; margin-bottom:15px; }
+.letter-card__sign{ font-family:var(--font-script); font-weight:700; font-size:1.4rem; color:var(--violet); margin-top:8px; }
+
+/* =========================================================================
+   10. PHOTOCARDS (memories) — TRACK 03
+   ========================================================================= */
+.photocards{ margin-top:46px; display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
+@media (max-width:640px){ .photocards{ grid-template-columns:repeat(2, 1fr); } }
+.pc{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+.pc__frame{
+  width:100%; aspect-ratio:3/4; border-radius:14px; position:relative; overflow:hidden;
+  border:2px solid rgba(201,182,255,.35);
+  background:linear-gradient(150deg, #2E2160, #1D1540);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.pc__frame:hover{ transform:translateY(-4px); box-shadow:0 14px 28px rgba(0,0,0,.35); }
+.pc__frame::after{
+  content:""; position:absolute; inset:0;
+  background:conic-gradient(from 0deg, transparent, rgba(255,255,255,.25), transparent 30%);
+  opacity:0; transition:opacity .3s ease;
+}
+.pc__frame:hover::after{ opacity:1; animation:spin 2.4s linear infinite; }
+.pc__frame img{ width:100%; height:100%; object-fit:cover; position:relative; z-index:1; }
+
+/* =========================================================================
+   11. PURPLE WISHES — TRACK 04
+   ========================================================================= */
+.wishes-grid{ margin-top:44px; display:grid; grid-template-columns:repeat(10, 1fr); gap:9px; max-width:480px; margin-left:auto; margin-right:auto; }
+@media (max-width:520px){ .wishes-grid{ grid-template-columns:repeat(5, 1fr); } }
+.wish-heart{
+  aspect-ratio:1; border:none; cursor:pointer; background:none; position:relative;
+}
+.wish-heart svg{ width:100%; height:100%; fill:rgba(201,182,255,.28); transition:fill .2s ease, transform .2s ease, filter .2s ease; }
+.wish-heart:hover svg{ fill:var(--lilac); transform:scale(1.12); }
+.wish-heart.active svg{ fill:var(--pink); filter:drop-shadow(0 0 8px rgba(255,143,196,.8)); transform:scale(1.18); }
+.wish-display{ margin-top:32px; text-align:center; min-height:3.2em; max-width:480px; margin-left:auto; margin-right:auto; }
+.wish-display p{ font-family:var(--font-script); font-size:1.4rem; color:var(--ink); opacity:0; transition:opacity .45s ease; }
+.wish-display p.show{ opacity:1; }
+.wish-hint{ text-align:center; font-size:.7rem; color:var(--ink-dim); margin-top:8px; opacity:.75; }
+
+/* =========================================================================
+   12. OUTRO / ENCORE — TRACK 05
+   ========================================================================= */
+.outro{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+.outro-btn{
+  font-family:var(--font-display); font-weight:700; font-size:.85rem;
+  letter-spacing:.06em; text-transform:uppercase; color:#2E2160;
+  background:linear-gradient(120deg, var(--lilac), var(--pink));
+  border:none; padding:17px 38px; border-radius:999px; cursor:pointer;
+  box-shadow:0 16px 32px rgba(140,107,255,.4);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.outro-btn:hover{ transform:translateY(-2px); box-shadow:0 20px 38px rgba(140,107,255,.5); }
+.outro-note{ margin-top:24px; font-family:var(--font-script); font-size:1.5rem; color:var(--pink); min-height:1.4em; opacity:0; transition:opacity .5s ease; }
+.outro-note.show{ opacity:1; }
+
+#confetti-layer{ position:fixed; inset:0; z-index:90; pointer-events:none; overflow:hidden; }
+.confetto{ position:absolute; top:-16px; animation:fall linear forwards; }
+@keyframes fall{ to{ transform:translateY(108vh) rotate(var(--spin, 360deg)); opacity:1; } }
+
+/* =========================================================================
+   13. FOOTER
+   ========================================================================= */
+footer{ text-align:center; padding:50px 22px 90px; position:relative; z-index:2; }
+footer p{ font-family:var(--font-script); font-size:1.35rem; color:var(--pink); margin-bottom:8px; }
+footer span{ font-family:var(--font-display); font-weight:600; font-size:.62rem; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-dim); }
+footer .credit{ display:block; margin-top:14px; font-family:var(--font-body); font-size:.65rem; color:var(--ink-dim); opacity:.7; }
+footer .credit a{ color:var(--lilac); }
+</style>
+</head>
+<body class="locked">
+
+<!-- ===================================================================
+     ENTRY GATE — raise your lightstick to begin
+     =================================================================== -->
+<div class="gate" id="gate">
+  <p class="gate__label">an album for</p>
+  <h1 class="gate__title">Happy 20th Birthday</h1>
+  <p class="gate__name">Archita</p>
+  <button class="lightstick" id="gateBtn">
+    <span class="lightstick__bulb" aria-hidden="true"></span>
+    <span class="lightstick__label">raise your lightstick</span>
+  </button>
+  <p class="gate__hint">tap to begin &middot; best with sound on</p>
+</div>
+
+<div id="ocean" aria-hidden="true"></div>
+<div id="confetti-layer" aria-hidden="true"></div>
+
+<!-- Now Playing widget: controls the <audio> element defined near the end of <body> -->
+<div class="now-playing" id="nowPlaying">
+  <div class="now-playing__thumb" aria-hidden="true"></div>
+  <div class="now-playing__text">
+    <p class="now-playing__eyebrow">now playing</p>
+    <!-- EDIT ME: change this to your song's title / artist -->
+    <p class="now-playing__title">Our Song</p>
+  </div>
+  <button class="now-playing__btn" id="soundToggle" aria-label="mute or unmute the music">
+    <svg id="iconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+    <svg id="iconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>
+  </button>
+</div>
+
+<nav class="progress-nav" id="progressNav" aria-label="Section navigation">
+  <button data-target="hero" aria-label="Intro"></button>
+  <button data-target="letter" aria-label="Letter"></button>
+  <button data-target="photocards" aria-label="Photocards"></button>
+  <button data-target="wishes" aria-label="Wishes"></button>
+  <button data-target="outro" aria-label="Outro"></button>
+</nav>
+
+<main class="container">
+
+  <!-- TRACK 01 -->
+  <section class="hero" id="hero">
+    <p class="track-label">Track 01 &middot; Intro</p>
+    <div class="hero__20">20</div>
+    <p class="hero__headline">happy birthday</p>
+    <p class="hero__name">Archita</p>
+    <p class="sub">Two years of knowing you, and somehow it already feels like a whole discography's worth of good memories. Tonight the ocean's turned purple just for you.</p>
+    <span class="hero__army">Team Archita &middot; est. two years ago</span>
+  </section>
+
+  <div class="track-rule" role="presentation"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4.5 5.6 4.5c2 0 3.4 1 4.4 2.4C11 5.5 12.4 4.5 14.4 4.5c3.6 0 5.2 3.7 3.6 7.2C19.5 16.1 12 21 12 21z"/></svg></div>
+
+  <!-- TRACK 02 -->
+  <section id="letter">
+    <p class="track-label">Track 02 &middot; Interlude</p>
+    <h2 class="section-title">A letter, just for you</h2>
+    <p class="section-sub">Every album needs one quiet track. This one's yours.</p>
+    <div class="pass-stage">
+      <button class="photocard-letter" id="letterBtn" aria-haspopup="dialog" aria-controls="letterOverlay">
+        <div class="photocard-letter__inner">
+          <p class="photocard-letter__eyebrow">Bonus track</p>
+          <h3 class="photocard-letter__title">Open me</h3>
+          <p class="photocard-letter__sub">tap to read</p>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <div class="track-rule" role="presentation"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4.5 5.6 4.5c2 0 3.4 1 4.4 2.4C11 5.5 12.4 4.5 14.4 4.5c3.6 0 5.2 3.7 3.6 7.2C19.5 16.1 12 21 12 21z"/></svg></div>
+
+  <!-- TRACK 03 -->
+  <section id="photocards">
+    <p class="track-label">Track 03 &middot; Photocards</p>
+    <h2 class="section-title">Memories, collected</h2>
+    <div class="photocards" id="pcGrid"></div>
+  </section>
+
+  <div class="track-rule" role="presentation"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4.5 5.6 4.5c2 0 3.4 1 4.4 2.4C11 5.5 12.4 4.5 14.4 4.5c3.6 0 5.2 3.7 3.6 7.2C19.5 16.1 12 21 12 21z"/></svg></div>
+
+  <!-- TRACK 04 -->
+  <section id="wishes">
+    <p class="track-label">Track 04 &middot; Purple Wishes</p>
+    <h2 class="section-title">Twenty little wishes</h2>
+    <p class="section-sub">Tap a heart and see what it holds for you.</p>
+    <div class="wishes-grid" id="wishGrid"></div>
+    <div class="wish-display" aria-live="polite"><p id="wishText"></p></div>
+    <p class="wish-hint" id="wishHint">tap any heart, 1 through 20</p>
+  </section>
+
+  <div class="track-rule" role="presentation"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4.5 5.6 4.5c2 0 3.4 1 4.4 2.4C11 5.5 12.4 4.5 14.4 4.5c3.6 0 5.2 3.7 3.6 7.2C19.5 16.1 12 21 12 21z"/></svg></div>
+
+  <!-- TRACK 05 -->
+  <section class="outro" id="outro">
+    <p class="track-label">Track 05 &middot; Outro</p>
+    <h2 class="section-title">Light up the ocean</h2>
+    <p class="section-sub">One last thing before the encore ends.</p>
+    <button class="outro-btn" id="outroBtn">Light it up</button>
+    <p class="outro-note" id="outroNote">Happy 20th, Archita. I purple you. &#128147;</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>here's to your twenties, love</p>
+  <span>ARCHITA &middot; TWENTY &middot; TEAM ARCHITA</span>
+  <span class="credit" id="audioMissingNote" style="display:none;">🎵 add a song.mp3 file next to this page to hear music</span>
+</footer>
+
+<!-- ===================================================================
+     LETTER MODAL
+     =================================================================== -->
+<div class="letter-overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+  <div class="letter-card">
+    <button class="letter-card__close" id="letterClose" aria-label="Close letter">&times;</button>
+    <p class="letter-card__title" id="letterTitle">Archita,</p>
+    <p>Two years. That's all it's been — and somehow it already feels like I've known you for so much longer than that. Funny how the right people make time work differently.</p>
+    <p>In the time I've known you, I've watched you turn ordinary days into something warmer just by showing up in them. Your curiosity, your softness, the way you care too much about the people around you — I hope the world never talks you out of any of it.</p>
+    <p>This year, I hope you become even more unmistakably you. I hope you laugh until it hurts, wander somewhere new and a little unplanned, and let yourself be loved the way you love everyone else.</p>
+    <p>Happy 20th birthday. I don't know what took us so long to find each other, but I'm so glad we did — and I can't wait to know you for many more years after this one.</p>
+    <p class="letter-card__sign">with so much love, always</p>
+  </div>
+</div>
+
+<!--
+  BACKGROUND MUSIC
+  Put your song file in the SAME FOLDER as this HTML file and name it
+  "song.mp3" — or change the src below to match your file's name.
+  Supports mp3, m4a, wav, ogg (just update type accordingly).
+-->
+<audio id="bgAudio" loop preload="auto">
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+'use strict';
+
+/* =========================================================================
+   OCEAN — ambient drifting sparks (the "purple ocean")
+   ========================================================================= */
+(function initOcean(){
+  const layer = document.getElementById('ocean');
+  for (let i = 0; i < 60; i++){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const size = 2 + Math.random() * 2;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = 100 + Math.random() * 20 + 'vh';
+    s.style.animationDuration = (3 + Math.random() * 3) + 's, ' + (14 + Math.random() * 16) + 's';
+    s.style.animationDelay = (Math.random() * 4) + 's, ' + (Math.random() * -20) + 's';
+    layer.appendChild(s);
+  }
+})();
+
+/* =========================================================================
+   BACKGROUND AUDIO — plays whatever file the user has placed at
+   "song.mp3" next to this page. Falls back gracefully with an on-page
+   note if no file is found, instead of failing silently.
+   ========================================================================= */
+const bgAudio = document.getElementById('bgAudio');
+const nowPlaying = document.getElementById('nowPlaying');
+const audioMissingNote = document.getElementById('audioMissingNote');
+let audioAvailable = true;
+
+bgAudio.addEventListener('error', () => {
+  audioAvailable = false;
+  audioMissingNote.style.display = 'block';
+});
+
+(function initSoundToggle(){
+  const btn = document.getElementById('soundToggle');
+  const iconOn = document.getElementById('iconOn');
+  const iconOff = document.getElementById('iconOff');
+
+  btn.addEventListener('click', () => {
+    if (!audioAvailable) return;
+    bgAudio.muted = !bgAudio.muted;
+    iconOn.style.display = bgAudio.muted ? 'none' : 'block';
+    iconOff.style.display = bgAudio.muted ? 'block' : 'none';
+  });
+})();
+
+/* =========================================================================
+   ENTRY GATE — raise your lightstick to start the show + the music
+   ========================================================================= */
+(function initGate(){
+  const gate = document.getElementById('gate');
+  const gateBtn = document.getElementById('gateBtn');
+  const progressNav = document.getElementById('progressNav');
+
+  gateBtn.addEventListener('click', () => {
+    document.body.classList.remove('locked');
+    gate.classList.add('hide');
+    progressNav.classList.add('show');
+    nowPlaying.classList.add('show');
+
+    bgAudio.play()
+      .then(() => nowPlaying.classList.add('playing'))
+      .catch(() => { /* file missing or blocked — the error listener above handles the UI note */ });
+  });
+})();
+
+/* =========================================================================
+   LETTER MODAL
+   ========================================================================= */
+(function initLetter(){
+  const openBtn = document.getElementById('letterBtn');
+  const overlay = document.getElementById('letterOverlay');
+  const closeBtn = document.getElementById('letterClose');
+
+  function open(){ overlay.classList.add('show'); closeBtn.focus(); }
+  function close(){ overlay.classList.remove('show'); openBtn.focus(); }
+
+  openBtn.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('show')) close();
+  });
+})();
+
+/* =========================================================================
+   PHOTOCARDS — rendered straight from image URLs.
+   EDIT ME: paste your photo URLs into the array below, one per line.
+   You can add as many or as few as you like — the grid adjusts on its own.
+   ========================================================================= */
+(function initPhotocards(){
+  const photoUrls = [
+    "https://res.cloudinary.com/aaz5vlki/image/upload/v1786793016/WhatsApp_Image_2026-08-15_at_14.44.45_gciggg.jpg",
+    "https://res.cloudinary.com/aaz5vlki/image/upload/v1786792756/WhatsApp_Image_2026-08-15_at_16.40.47_htz6ps.jpg",
+    "https://res.cloudinary.com/aaz5vlki/image/upload/v1786792759/WhatsApp_Image_2026-08-15_at_16.40.05_mzbnqz.jpg",
+    "https://res.cloudinary.com/aaz5vlki/image/upload/v1786792757/WhatsApp_Image_2026-08-15_at_16.39.50_pun4ez.jpg",
+    "https://res.cloudinary.com/aaz5vlki/image/upload/v1786792757/WhatsApp_Image_2026-08-15_at_16.46.52_qoifp0.jpg",
+    "https://res.cloudinary.com/aaz5vlki/image/upload/v1786792756/WhatsApp_Image_2026-08-15_at_16.40.27_jd2fqe.jpg"
+  ];
+
+  const grid = document.getElementById('pcGrid');
+
+  photoUrls.forEach((url) => {
+    const pc = document.createElement('div');
+    pc.className = 'pc';
+
+    const frame = document.createElement('div');
+    frame.className = 'pc__frame';
+
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    img.loading = 'lazy';
+
+    frame.appendChild(img);
+    pc.appendChild(frame);
+    grid.appendChild(pc);
+  });
+})();
+
+/* =========================================================================
+   PURPLE WISHES — twenty hearts
+   ========================================================================= */
+(function initWishes(){
+  const wishes = [
+    "May twenty taste like the first sip of something you didn't expect to love.",
+    "May you keep chasing the kind of curious that doesn't ask permission.",
+    "May the right people recognize your worth before you have to explain it.",
+    "May your rest be as fierce and unapologetic as your ambition.",
+    "May a stranger's kindness catch you off guard at least once this year.",
+    "May you dance badly in your room and mean every second of it.",
+    "May you forgive the version of you that didn't know better yet.",
+    "May a song stop you mid-step and remind you you're alive.",
+    "May you say the brave thing before the polite thing, when it matters.",
+    "May your twenties be less about arriving and more about becoming.",
+    "May you find a view that makes you feel impossibly small, in the good way.",
+    "May you keep one friend who tells you the truth gently.",
+    "May you learn your own patterns and love yourself through them anyway.",
+    "May something unplanned turn out to be exactly what you needed.",
+    "May you let yourself want big things, out loud, without flinching.",
+    "May your mornings start feeling like invitations instead of duties.",
+    "May you outgrow every room that asks you to shrink.",
+    "May you hold on to the part of you that still believes in wonder.",
+    "May this be the year your confidence finally catches up to your kindness.",
+    "May you close this year knowing, without doubt, how loved you've always been."
+  ];
+
+  const heartPath = 'M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4.5 5.6 4.5c2 0 3.4 1 4.4 2.4C11 5.5 12.4 4.5 14.4 4.5c3.6 0 5.2 3.7 3.6 7.2C19.5 16.1 12 21 12 21z';
+  const grid = document.getElementById('wishGrid');
+  const display = document.getElementById('wishText');
+  const hint = document.getElementById('wishHint');
+  let activeHeart = null;
+
+  wishes.forEach((wish, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'wish-heart';
+    btn.setAttribute('aria-label', `Wish ${i + 1}`);
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="${heartPath}"/></svg>`;
+
+    btn.addEventListener('click', () => {
+      if (activeHeart) activeHeart.classList.remove('active');
+      btn.classList.add('active');
+      activeHeart = btn;
+
+      display.textContent = wish;
+      display.classList.remove('show');
+      void display.offsetWidth;
+      display.classList.add('show');
+      hint.style.opacity = '0';
+    });
+
+    grid.appendChild(btn);
+  });
+})();
+
+/* =========================================================================
+   OUTRO — light up the ocean, confetti send-off
+   ========================================================================= */
+(function initOutro(){
+  const btn = document.getElementById('outroBtn');
+  const note = document.getElementById('outroNote');
+  const layer = document.getElementById('confetti-layer');
+  const colors = ['#C9B6FF', '#FF8FC4', '#FFD873', '#8C6BFF'];
+
+  function burst(count){
+    for (let i = 0; i < count; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetto';
+      const isHeart = Math.random() < 0.35;
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.setProperty('--spin', (Math.random() * 540 - 270) + 'deg');
+      const duration = 2.6 + Math.random() * 1.6;
+      piece.style.animationDuration = duration + 's';
+      piece.style.animationDelay = (Math.random() * 0.4) + 's';
+
+      if (isHeart){
+        piece.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="${colors[Math.floor(Math.random()*colors.length)]}"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.2 2 4.5 5.6 4.5c2 0 3.4 1 4.4 2.4C11 5.5 12.4 4.5 14.4 4.5c3.6 0 5.2 3.7 3.6 7.2C19.5 16.1 12 21 12 21z"/></svg>`;
+      } else {
+        piece.style.width = '7px';
+        piece.style.height = '12px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = '2px';
+      }
+
+      layer.appendChild(piece);
+      setTimeout(() => piece.remove(), (duration + 0.5) * 1000);
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    burst(80);
+    note.classList.remove('show');
+    void note.offsetWidth;
+    note.classList.add('show');
+  });
+})();
+
+/* =========================================================================
+   PROGRESS NAV — click to scroll, scroll-spy to highlight
+   ========================================================================= */
+(function initProgressNav(){
+  const dots = document.querySelectorAll('.progress-nav button');
+  const sectionIds = ['hero', 'letter', 'photocards', 'wishes', 'outro'];
+  const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      const target = document.getElementById(dot.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        dots.forEach(d => d.classList.toggle('active', d.dataset.target === entry.target.id));
+      }
+    });
+  }, { threshold: 0.5 });
+
+  sections.forEach(section => spy.observe(section));
+})();
+</script>
+</body>
+</html>
